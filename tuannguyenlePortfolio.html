@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nguyen Le Tuan. Portfolio</title>
+<link rel="icon" type="image/png" href="tuan.png">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,700;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #e60000;
+    --red-dark: #990000;
+    --red-glow: rgba(230,0,0,0.4);
+    --black: #050505;
+    --black-2: #111;
+    --black-3: #1a1a1a;
+    --white: #f5f5f5;
+    --grey: #888;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cursor {
+    width: 12px; height: 12px;
+    background: var(--red);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.08s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: normal;
+  }
+  #cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--red);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.18s ease, width 0.25s, height 0.25s, opacity 0.2s;
+    opacity: 0.6;
+  }
+  body:hover #cursor { opacity: 1; }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9990;
+    opacity: 0.5;
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.4rem 3rem;
+    background: linear-gradient(to bottom, rgba(5,5,5,0.95), transparent);
+    backdrop-filter: blur(2px);
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.15em;
+    color: var(--white);
+  }
+  .logo span { color: var(--red); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    text-decoration: none;
+    transition: color 0.25s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -3px; left: 0;
+    width: 0; height: 1px;
+    background: var(--red);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 0 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg-line {
+    position: absolute; top: 0; right: 12%;
+    width: 1px; height: 100%;
+    background: linear-gradient(to bottom, transparent, var(--red), transparent);
+    opacity: 0.3;
+    animation: lineFlicker 3s ease-in-out infinite alternate;
+  }
+  .hero-bg-line:nth-child(2) { right: 24%; opacity: 0.1; animation-delay: 1s; }
+  @keyframes lineFlicker { from { opacity: 0.1; } to { opacity: 0.4; } }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 14vw, 13rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+  .hero-title .stroke {
+    -webkit-text-stroke: 1.5px var(--white);
+    color: transparent;
+  }
+  .hero-title .fill { color: var(--red); }
+  .hero-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--grey);
+    letter-spacing: 0.1em;
+    max-width: 420px;
+    margin-top: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+  .hero-sub em { color: var(--white); font-style: normal; }
+  .hero-cta {
+    margin-top: 2.5rem;
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--red);
+    padding: 0.9rem 2.2rem;
+    text-decoration: none;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    transition: background 0.25s, box-shadow 0.25s;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+  .hero-cta:hover {
+    background: #ff1a1a;
+    box-shadow: 0 0 30px var(--red-glow);
+  }
+  .scroll-hint {
+    position: absolute; bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--grey);
+    text-transform: uppercase;
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    opacity: 0; animation: fadeUp 0.8s 1.2s forwards;
+  }
+  .scroll-hint::after {
+    content: '';
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--red), transparent);
+    animation: scrollLine 1.5s ease-in-out infinite;
+  }
+  @keyframes scrollLine { 0%,100%{transform:scaleY(1);opacity:1} 50%{transform:scaleY(0.4);opacity:0.3} }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    padding: 5rem 3rem 2rem;
+    display: flex; align-items: baseline; gap: 1.5rem;
+  }
+  .section-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--red);
+    letter-spacing: 0.2em;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+  .section-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(to right, var(--red), transparent);
+    margin-left: 1rem;
+    align-self: center;
+  }
+
+  /* ── PORTFOLIO GRID ── */
+  #works { padding-bottom: 5rem; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1rem;
+    padding: 0 2rem;
+  }
+
+  .card {
+    position: relative;
+    overflow: hidden;
+    background: var(--black-2);
+    cursor: none;
+  }
+  /* Clip corner */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    border-width: 0 20px 20px 0;
+    border-style: solid;
+    border-color: var(--black) var(--black) transparent transparent;
+    z-index: 3;
+    transition: border-color 0.3s;
+  }
+  .card:hover::before { border-color: var(--red) var(--red) transparent transparent; }
+
+  .card img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.4s;
+    filter: saturate(0.7) brightness(0.85);
+  }
+  .card:hover img {
+    transform: scale(1.06);
+    filter: saturate(1) brightness(1);
+  }
+  .card-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(5,5,5,0.9) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.4s;
+    z-index: 2;
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.5rem;
+  }
+  .card:hover .card-overlay { opacity: 1; }
+  .card-cat {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  .card-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.06em;
+    color: var(--white);
+    line-height: 1;
+  }
+  /* Red scan line on hover */
+  .card::after {
+    content: '';
+    position: absolute; top: -100%; left: 0;
+    width: 100%; height: 2px;
+    background: var(--red);
+    opacity: 0.7;
+    transition: top 0s;
+    z-index: 4;
+  }
+  .card:hover::after {
+    animation: scanline 0.6s ease forwards;
+  }
+  @keyframes scanline {
+    0%   { top: -2px; }
+    100% { top: 102%; }
+  }
+
+  /* Grid layout */
+  .c1  { grid-column: span 4; aspect-ratio: 9/16; }
+  .c2  { grid-column: span 5; aspect-ratio: 9/16; }
+  .c3  { grid-column: span 3; aspect-ratio: 3/4; }
+  .c4  { grid-column: span 7; aspect-ratio: 16/9; }
+  .c5  { grid-column: span 5; aspect-ratio: 9/16; }
+  .c6  { grid-column: span 4; aspect-ratio: 9/16; }
+  .c7  { grid-column: span 4; aspect-ratio: 9/16; }
+  .c8  { grid-column: span 4; aspect-ratio: 3/4; }
+  .c9  { grid-column: span 6; aspect-ratio: 9/16; }
+  .c10 { grid-column: span 6; aspect-ratio: 4/3; }
+  .c11 { grid-column: span 5; aspect-ratio: 4/3; }
+  .c12 { grid-column: span 7; aspect-ratio: 3/2; }
+
+  /* reveal animation */
+  .card {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .card.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── ABOUT ── */
+  #about {
+    padding: 4rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    border-top: 1px solid #222;
+  }
+  .about-left .big-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    line-height: 1;
+    color: var(--white);
+  }
+  .about-left .big-text span { color: var(--red); }
+  .about-right {
+    display: flex; flex-direction: column; justify-content: center; gap: 1.5rem;
+  }
+  .about-right p {
+    font-size: 0.95rem;
+    font-weight: 300;
+    line-height: 1.9;
+    color: var(--grey);
+  }
+  .about-right p strong { color: var(--white); font-weight: 700; }
+  .skills-row {
+    display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.5rem;
+  }
+  .skill-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid #333;
+    color: var(--grey);
+    transition: border-color 0.25s, color 0.25s;
+  }
+  .skill-tag:hover { border-color: var(--red); color: var(--red); }
+
+  /* ── STATS ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid #222;
+    border-bottom: 1px solid #222;
+    margin: 0;
+  }
+  .stat {
+    padding: 3rem;
+    border-right: 1px solid #222;
+    text-align: center;
+  }
+  .stat:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    color: var(--red);
+    line-height: 1;
+    display: block;
+  }
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--grey);
+    text-transform: uppercase;
+    margin-top: 0.4rem;
+    display: block;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid #1a1a1a;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.15em;
+    color: var(--grey);
+  }
+  .footer-logo span { color: var(--red); }
+  footer p {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: #444;
+  }
+
+  /* ── RED GLOW PULSE ── */
+  @keyframes glow {
+    0%,100% { text-shadow: 0 0 20px var(--red-glow); }
+    50% { text-shadow: 0 0 50px var(--red-glow), 0 0 80px var(--red-glow); }
+  }
+  .hero-title { animation: fadeUp 0.8s 0.4s forwards; }
+  .hero-title .fill { animation: glow 3s ease-in-out infinite 1.5s; }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    #hero { padding: 0 1.5rem; }
+    .section-header { padding: 3rem 1.5rem 1.5rem; }
+    .grid { padding: 0 1rem; gap: 0.6rem; }
+    .c1,.c2,.c3,.c4,.c5,.c6,.c7,.c8,.c9,.c10,.c11,.c12 {
+      grid-column: span 6;
+      aspect-ratio: 3/4;
+    }
+    #about { grid-template-columns: 1fr; padding: 2rem 1.5rem; gap: 2rem; }
+    .stats { grid-template-columns: 1fr; }
+    .stat { border-right: none; border-bottom: 1px solid #222; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">T<span>.</span>UAN</div>
+  <ul class="nav-links">
+    <li><a href="#works">Works</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-line"></div>
+  <div class="hero-bg-line"></div>
+  <p class="hero-tag">✦ Graphic Designer & Visual Artist</p>
+  <h1 class="hero-title">
+    <span class="stroke">POSTER</span><br>
+    <span class="fill">DESIGN</span>
+  </h1>
+  <p class="hero-sub">
+    Crafting <em>bold visuals</em> — automotive, editorial & brand identity posters that stop the scroll.
+  </p>
+  <a href="#works" class="hero-cta">View Portfolio</a>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- WORKS -->
+<section id="works">
+  <div class="section-header">
+    <span class="section-num">01 —</span>
+    <h2 class="section-title">Selected Works</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="grid">
+
+   <div class="card c6" style="transition-delay:0.2s">
+      <img src="phobo.png" alt="Pho Bo Viet Nam">
+      <div class="card-overlay">
+        <span class="card-cat">Food / Traveller</span>
+        <span class="card-name">Phở Bò</span>
+      </div>
+    </div>
+  
+    <div class="card c6" style="transition-delay:0s">
+      <img src="GT3RS.png.png" alt="Porsche GT3 RS">
+      <div class="card-overlay">
+        <span class="card-cat">Automotive</span>
+        <span class="card-name">Porsche GT3 RS</span>
+      </div>
+    </div>
+
+    <div class="card c6" style="transition-delay:0.05s">
+      <img src="gt500musstang.png.png" alt="Ford Mustang Shelby">
+      <div class="card-overlay">
+        <span class="card-cat">Automotive</span>
+        <span class="card-name">Ford Mustang GT500</span>
+      </div>
+    </div>
+
+    <div class="card c6" style="transition-delay:0.15s">
+      <img src="rimac2.png.png" alt="Rimac Nevera Dark">
+      <div class="card-overlay">
+        <span class="card-cat">Hypercar</span>
+        <span class="card-name">Rimac Nevera</span>
+      </div>
+    </div>
+
+    <div class="card c6" style="transition-delay:0.1s">
+      <img src="rimacgreen.png.png" alt="Rimac Nevera Green">
+      <div class="card-overlay">
+        <span class="card-cat">Hypercar</span>
+        <span class="card-name">Rimac Nevera 2107HP</span>
+      </div>
+    </div>
+
+    <div class="card c6" style="transition-delay:0.2s">
+      <img src="mustanggt500.png.jpg" alt="Mustang Shelby Blue">
+      <div class="card-overlay">
+        <span class="card-cat">Automotive</span>
+        <span class="card-name">Mustang Shelby</span>
+      </div>
+    </div>
+
+    <div class="card c6" style="transition-delay:0.15s">
+      <img src="R8.png" alt="Audi R8">
+      <div class="card-overlay">
+        <span class="card-cat">Automotive</span>
+        <span class="card-name">Audi R8</span>
+      </div>
+    </div>
+
+    <div class="card c6" style="transition-delay:0.25s">
+      <img src="mclaren.png.png" alt="McLaren">
+      <div class="card-overlay">
+        <span class="card-cat">Hypercar</span>
+        <span class="card-name">McLaren</span>
+      </div>
+    </div>
+
+    <div class="card c6" style="transition-delay:0.2s">
+      <img src="hochiminh.png" alt="Ho Chi Minh City">
+      <div class="card-overlay">
+        <span class="card-cat">City / Travel</span>
+        <span class="card-name">Hồ Chí Minh</span>
+      </div>
+    </div>
+
+      <div class="card c6" style="transition-delay:0.2s">
+      <img src="hanoi.png.png" alt="Ha Noi City">
+      <div class="card-overlay">
+        <span class="card-cat">City / Travel</span>
+        <span class="card-name">Hà Nội</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <span class="stat-num" data-target="14">0</span>
+    <span class="stat-label">Posters Created</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" data-target="6">0</span>
+    <span class="stat-label">Car Brands</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" data-target="100">0</span>
+    <span class="stat-label">% Passion</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-left">
+    <div class="big-text">
+      VISUAL<br>STORY<span>TELLER</span>
+    </div>
+  </div>
+  <div class="about-right">
+    <p>
+      Tôi là <strong>Tuan</strong> — một graphic designer đam mê xe hơi và thiết kế poster ấn tượng. Mỗi poster là một câu chuyện về tốc độ, phong cách và cảm xúc.
+    </p>
+    <p>
+      Từ siêu xe như <strong>Rimac Nevera</strong>, <strong>Porsche GT3 RS</strong> đến phong cảnh đô thị <strong>Hồ Chí Minh</strong> — tôi biến hình ảnh thành nghệ thuật.
+    </p>
+    <div class="skills-row">
+      <span class="skill-tag">Photoshop</span>
+      <span class="skill-tag">Illustrator</span>
+      <span class="skill-tag">Automotive</span>
+      <span class="skill-tag">Editorial</span>
+      <span class="skill-tag">Typography</span>
+      <span class="skill-tag">Brand Identity</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-logo">T<span>.</span>UAN</div>
+  <p>© 2026 — All posters by Nguyen Le Tuan</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animateCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+  document.querySelectorAll('a,.card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width='20px'; cursor.style.height='20px';
+      ring.style.width='56px'; ring.style.height='56px'; ring.style.opacity='0.3';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width='12px'; cursor.style.height='12px';
+      ring.style.width='36px'; ring.style.height='36px'; ring.style.opacity='0.6';
+    });
+  });
+
+  // Scroll reveal for cards
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.card').forEach(c => observer.observe(c));
+
+  // Counter animation
+  const counters = document.querySelectorAll('[data-target]');
+  const cObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting) {
+        const el = e.target;
+        const target = +el.dataset.target;
+        let count = 0;
+        const step = target / 50;
+        const timer = setInterval(() => {
+          count += step;
+          if(count >= target) { el.textContent = target + (target===100?'%':''); clearInterval(timer); }
+          else el.textContent = Math.floor(count) + (target===100?'%':'');
+        }, 30);
+        cObs.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => cObs.observe(c));
+</script>
+</body>
+</html>
